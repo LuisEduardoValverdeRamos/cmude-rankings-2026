@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Search, Upload, X, ChevronRight, Trophy, Users, Target, MapPin, RotateCcw, ArrowUpRight } from "lucide-react";
 
 const POSITIONS = ["OG", "OO", "CG", "CO"];
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const clean = (value = "") => value.normalize?.("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
 const display = (value = "") => value.replace(/ï¿½ï¿½ï¸/g, "◈").replace(/â„¹ï¸/g, "ℹ").replace(/PACÃFICO/g, "PACÍFICO");
 
@@ -58,7 +59,7 @@ export default function Home() {
   const [query, setQuery] = useState(""), [scope, setScope] = useState("all"), [selected, setSelected] = useState(null);
   const [showUpload, setShowUpload] = useState(false), [draft, setDraft] = useState(""), [ready, setReady] = useState(false);
 
-  useEffect(() => { Promise.all([fetch("/standings.json").then(r=>r.json()), fetch("/r7.json").then(r=>r.json()), fetch("/draw_r8.tsv").then(r=>r.text())]).then(([s,a,b]) => {
+  useEffect(() => { Promise.all([fetch(`${BASE}/standings.json`).then(r=>r.json()), fetch(`${BASE}/r7.json`).then(r=>r.json()), fetch(`${BASE}/draw_r8.tsv`).then(r=>r.text())]).then(([s,a,b]) => {
     const stored = localStorage.getItem("cmude-r8-tsv"); setStandings(s); setR7(a); setDraft(stored || b); setR8(parseTSV(stored || b)); setReady(true);
   }); }, []);
 
@@ -66,7 +67,7 @@ export default function Home() {
   const filtered = teams.filter(t => (!query || clean(t.name).includes(clean(query))) && (scope === "all" || (scope === "r8" && t.r8) || (scope === "bubble" && t.best <= 32 && t.worst > 32)));
   const top = teams[0], selectedTeam = teams.find(t => t.key === selected);
   const applyDraw = () => { const parsed=parseTSV(draft); if (!parsed.length) return; setR8(parsed); localStorage.setItem("cmude-r8-tsv",draft); setShowUpload(false); };
-  const resetDraw = async () => { const text=await fetch("/draw_r8.tsv").then(r=>r.text()); setDraft(text); setR8(parseTSV(text)); localStorage.removeItem("cmude-r8-tsv"); };
+  const resetDraw = async () => { const text=await fetch(`${BASE}/draw_r8.tsv`).then(r=>r.text()); setDraft(text); setR8(parseTSV(text)); localStorage.removeItem("cmude-r8-tsv"); };
 
   if (!ready) return <main className="loading"><div className="mark">C</div><p>Calculando escenarios…</p></main>;
   return <main>

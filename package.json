@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "vinext build && node scripts/copy-hosting.mjs",
-    "start": "vinext start"
+    "start": "vinext start",
+    "build:pages": "next build"
   },
   "dependencies": {
     "lucide-react": "0.468.0",
